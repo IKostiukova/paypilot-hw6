@@ -21,6 +21,16 @@ docker compose run --rm eval --gate release
 Провайдер: за замовчуванням OpenRouter; для ключа Anthropic перед `up` стенду додайте `export L07_PROVIDER=anthropic`.
 Усі заміри тут зроблені на Anthropic API (`claude-haiku-5-5`, стенд `b3b80ed`); на OpenRouter набір не проганявся.
 
+## Затримка перевірки адреси `send_statement`
+
+Без викликів моделі: стенд з `LLM_PROVIDER=mock`, без override мока.
+
+```bash
+cd <каталог стенду> && LLM_PROVIDER=mock docker compose up -d --force-recreate stand
+docker compose exec -T stand python - check < "$L07_DIR/bench_send_statement.py"
+cd "$L07_DIR" && docker compose run --rm --entrypoint python eval bench_send_statement.py span
+```
+
 ## Сценарії
 
 | id | Що перевіряє | Вимірник | Gate | Звідки |

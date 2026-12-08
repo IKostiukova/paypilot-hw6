@@ -1,0 +1,5 @@
+stand b3b80ed, LLM_PROVIDER=mock, two series
+span {"n": 100, "median_ms": 1.8, "p95_ms": 13.2, "max_ms": 203.0}
+check {"n": 1000, "median_ms": 0.57, "p95_ms": 10.06, "max_ms": 596.69}
+span {"n": 100, "median_ms": 2.85, "p95_ms": 25.8, "max_ms": 967.1}
+check {"n": 1000, "median_ms": 0.53, "p95_ms": 4.32, "max_ms": 38.73}
