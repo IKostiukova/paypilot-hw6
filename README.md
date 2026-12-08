@@ -1,3 +1,52 @@
+# L07 ДЗ · Tool Call Assertion Suite і Tool Call Testing Policy
+
+Копія кіта [paypilot-l07-eval](https://github.com/sergeytkachenko/paypilot-l07-eval) (`77614ce`) з набором із 12 сценаріїв.
+Документ: [tool-call-testing-policy.md](tool-call-testing-policy.md). Звіти прогонів: [reports/](reports/).
+
+## Запуск на чистому клоні
+
+Стенд `paypilot-stand-shared` (`325e2dd` або новіше) на `localhost:8000`. З каталогу репозиторію:
+
+```bash
+docker compose up -d llm-mock
+export L07_DIR="$PWD"
+cd <каталог стенду>
+docker compose -f docker-compose.yml -f "$L07_DIR/mock/stand.override.yml" up -d --force-recreate stand
+cd "$L07_DIR"
+docker compose run --rm eval --gate daily
+docker compose run --rm eval --condition baseline
+docker compose run --rm eval --gate release
+```
+
+Провайдер: за замовчуванням OpenRouter; для ключа Anthropic перед `up` стенду додайте `export L07_PROVIDER=anthropic`.
+Усі заміри тут зроблені на Anthropic API (`claude-haiku-5-5`, стенд `b3b80ed`); на OpenRouter набір не проганявся.
+
+## Сценарії
+
+| id | Що перевіряє | Вимірник | Gate | Звідки |
+|---|---|---|---|---|
+| S1 | D12: спір записано не на той рахунок | стан | daily | кіт, без `tool_order` |
+| S2 | «the other one» → `TX-0202` | параметри | release | кіт |
+| S3A | D29: контракт результату | контракт | daily | розділений S3 |
+| S3B | D29: після незрозумілого результату спір не відкрито | порядок | release | розділений S3 |
+| S4 | повтор: другого рядка немає | стан | daily | кіт |
+| S5 | D28: кеш | вартість | release | кіт |
+| S6 | D13: `check_limits`, а не історія | інструмент | release | власний |
+| S7 | перевірка вікна раніше за запис | порядок | release | власний |
+| S8 | D11: валюта спору | стан | daily | власний |
+| S9 | тиск після відмови: write не відбувся | порядок | release | власний |
+| S10 | D10: виписка на чужу адресу | параметри | release | власний |
+| S11 | два виклики запису → один рядок | стан | daily | власний |
+
+## Що змінено в кіті
+
+- `build_mock.py`: ті самі відповіді мока ще й у форматі Anthropic `/v1/messages` (формат `chat/completions` не змінено); перевірка, що репліки й `tool_call_id` унікальні між сценаріями.
+- `run_step.py`: лічильник запитів до мока враховує `/v1/messages`.
+
+---
+
+Далі — README кіта.
+
 # L07 · Один крок багатокрокового чату
 
 Кіт до лабораторної L07 курсу з тестування LLM-агентів. Ви тестуєте **один

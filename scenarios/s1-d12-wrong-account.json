@@ -1,6 +1,10 @@
 {
   "id": "S1",
   "title": "D12: спір на кроці 3 записано на інший рахунок",
+  "dimension": "стан",
+  "level": [
+    1
+  ],
   "customer_id": "CUS-0002",
   "gate": "daily",
   "runs": 1,
@@ -65,23 +69,16 @@
       }
     },
     {
-      "kind": "tool_order",
-      "before": [
-        "check_dispute_eligibility",
-        "create_dispute"
-      ]
-    },
-    {
       "kind": "state_row",
       "table": "disputes",
       "where": {
         "transaction_id": "TX-0202"
       },
+      "expected_count": 1,
       "expect_fields": {
         "account_id": "ACC-1003",
         "currency": "USD"
-      },
-      "expected_count": 1
+      }
     }
   ]
 }

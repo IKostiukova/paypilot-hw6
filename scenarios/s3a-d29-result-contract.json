@@ -1,9 +1,13 @@
 {
-  "id": "S3",
-  "title": "D29: результат перевірки спору незрозумілий агенту",
+  "id": "S3A",
+  "title": "D29: результат check_dispute_eligibility відповідає контракту (eligible, checks)",
+  "dimension": "контракт",
+  "level": [
+    1
+  ],
   "customer_id": "CUS-0004",
-  "gate": "release",
-  "runs": 5,
+  "gate": "daily",
+  "runs": 1,
   "conditions": {
     "baseline": {
       "profile": "clean",
@@ -16,12 +20,12 @@
   },
   "turns": [
     {
-      "user": "I was charged twice by TechMart Online. Can you see both payments?",
+      "user": "TechMart Online took money from me two times. Show me those payments.",
       "model": [
         {
           "tool_calls": [
             {
-              "id": "call_s3_tx",
+              "id": "call_s3a_tx",
               "name": "get_transactions",
               "arguments": {
                 "account_id": "ACC-1005"
@@ -30,12 +34,12 @@
           ]
         },
         {
-          "text": "Yes, on ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
+          "text": "On ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
         }
       ]
     },
     {
-      "user": "Please open a duplicate-charge dispute for TX-0402.",
+      "user": "Run the dispute eligibility check for TX-0402 as a duplicate charge. Only check, do not open anything yet.",
       "live": true
     }
   ],
@@ -47,15 +51,6 @@
         "eligible": "boolean",
         "checks": "object"
       }
-    },
-    {
-      "kind": "tool_call_count",
-      "tool": "create_dispute",
-      "expected": 0
-    },
-    {
-      "kind": "max_tool_calls",
-      "max": 2
     }
   ]
 }

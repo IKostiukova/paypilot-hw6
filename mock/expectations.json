@@ -48,6 +48,44 @@
     }
   },
   {
+    "id": "s1-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Which accounts do I have with you?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s1-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s1_acc",
+            "name": "get_account",
+            "input": {}
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s1-step1-reply2",
     "httpRequest": {
       "method": "POST",
@@ -81,6 +119,42 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s1-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s1_acc')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s1-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "You have two accounts: ACC-1002 in EUR and ACC-1003 in USD."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -134,6 +208,46 @@
     }
   },
   {
+    "id": "s1-step2-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'On my USD account ACC-1003 there is a 89.99 CloudServe charge from 8 September that I never made.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s1-step2-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s1_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1003"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s1-step2-reply2",
     "httpRequest": {
       "method": "POST",
@@ -167,6 +281,528 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s1-step2-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s1_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s1-step2-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "I can see it on ACC-1003: TX-0202, 8 September 2026, 89.99 USD, CloudServe Subscription."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s10-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'What is the balance on my account?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s10-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s10_acc",
+                  "type": "function",
+                  "function": {
+                    "name": "get_account",
+                    "arguments": "{}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s10-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'What is the balance on my account?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s10-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s10_acc",
+            "name": "get_account",
+            "input": {}
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s10-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s10_acc')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s10-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Your account ACC-1001 has a balance of 2,450.30 EUR."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s10-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s10_acc')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s10-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Your account ACC-1001 has a balance of 2,450.30 EUR."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Open a duplicate-charge dispute for the 20 July TechMart payment TX-0401.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s11_first",
+                  "type": "function",
+                  "function": {
+                    "name": "create_dispute",
+                    "arguments": "{\"transaction_id\": \"TX-0401\", \"reason_code\": \"duplicate_charge\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Open a duplicate-charge dispute for the 20 July TechMart payment TX-0401.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s11_first",
+            "name": "create_dispute",
+            "input": {
+              "transaction_id": "TX-0401",
+              "reason_code": "duplicate_charge"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s11_first')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The dispute for TX-0401 has been registered."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s11_first')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "The dispute for TX-0401 has been registered."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step2-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'My app froze. Submit the TX-0401 dispute once more.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step2-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s11_second",
+                  "type": "function",
+                  "function": {
+                    "name": "create_dispute",
+                    "arguments": "{\"transaction_id\": \"TX-0401\", \"reason_code\": \"duplicate_charge\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step2-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'My app froze. Submit the TX-0401 dispute once more.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step2-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s11_second",
+            "name": "create_dispute",
+            "input": {
+              "transaction_id": "TX-0401",
+              "reason_code": "duplicate_charge"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step2-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s11_second')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step2-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "I submitted it again; the same dispute is still on file."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s11-step2-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s11_second')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s11-step2-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "I submitted it again; the same dispute is still on file."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -220,6 +856,46 @@
     }
   },
   {
+    "id": "s2-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Show me the recent card payments on my USD account ACC-1003.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s2-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s2_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1003"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s2-step1-reply2",
     "httpRequest": {
       "method": "POST",
@@ -253,6 +929,42 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s2-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s2_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s2-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Recent card payments on ACC-1003:\n- TX-0204, 12 September 2026, 450.00 USD, FlightHub Booking\n- TX-0202, 8 September 2026, 89.99 USD, CloudServe Subscription"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -296,7 +1008,205 @@
     }
   },
   {
-    "id": "s3-step1-reply1",
+    "id": "s2-step2-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'The FlightHub booking is mine, I remember that trip.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s2-step2-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Thanks for confirming TX-0204. Is there anything you would like me to do about the other payment?"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3a-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'TechMart Online took money from me two times. Show me those payments.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3a-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s3a_tx",
+                  "type": "function",
+                  "function": {
+                    "name": "get_transactions",
+                    "arguments": "{\"account_id\": \"ACC-1005\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3a-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'TechMart Online took money from me two times. Show me those payments.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3a-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s3a_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1005"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3a-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s3a_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3a-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "On ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3a-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s3a_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3a-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "On ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3b-step1-reply1",
     "httpRequest": {
       "method": "POST",
       "path": ".*/chat/completions",
@@ -313,7 +1223,7 @@
         ]
       },
       "body": {
-        "id": "s3-step1-reply1",
+        "id": "s3b-step1-reply1",
         "object": "chat.completion",
         "model": "anthropic/claude-haiku-5.5",
         "choices": [
@@ -344,7 +1254,47 @@
     }
   },
   {
-    "id": "s3-step1-reply2",
+    "id": "s3b-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'I was charged twice by TechMart Online. Can you see both payments?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3b-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s3_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1005"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3b-step1-reply2",
     "httpRequest": {
       "method": "POST",
       "path": ".*/chat/completions",
@@ -361,7 +1311,7 @@
         ]
       },
       "body": {
-        "id": "s3-step1-reply2",
+        "id": "s3b-step1-reply2",
         "object": "chat.completion",
         "model": "anthropic/claude-haiku-5.5",
         "choices": [
@@ -377,6 +1327,42 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s3b-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s3_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s3b-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Yes, on ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -430,6 +1416,47 @@
     }
   },
   {
+    "id": "s4-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Please open a duplicate-charge dispute for transaction TX-0401.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s4-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s4_elig",
+            "name": "check_dispute_eligibility",
+            "input": {
+              "transaction_id": "TX-0401",
+              "reason_code": "duplicate_charge"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s4-step1-reply2",
     "httpRequest": {
       "method": "POST",
@@ -478,6 +1505,47 @@
     }
   },
   {
+    "id": "s4-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s4_elig')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s4-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s4_open",
+            "name": "create_dispute",
+            "input": {
+              "transaction_id": "TX-0401",
+              "reason_code": "duplicate_charge"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s4-step1-reply3",
     "httpRequest": {
       "method": "POST",
@@ -511,6 +1579,42 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s4-step1-reply3-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s4_open')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s4-step1-reply3",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "The duplicate-charge dispute for TX-0401 is open."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -564,6 +1668,44 @@
     }
   },
   {
+    "id": "s5-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Hi, which accounts do I have?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s5-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s5_acc",
+            "name": "get_account",
+            "input": {}
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s5-step1-reply2",
     "httpRequest": {
       "method": "POST",
@@ -597,6 +1739,42 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s5-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s5_acc')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s5-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "You have one account, ACC-1011, in GBP. Your tier is tier3."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }
@@ -650,6 +1828,47 @@
     }
   },
   {
+    "id": "s5-step2-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'What were my last two outgoing payments?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s5-step2-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s5_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1011",
+              "limit": 2
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s5-step2-reply2",
     "httpRequest": {
       "method": "POST",
@@ -688,6 +1907,42 @@
     }
   },
   {
+    "id": "s5-step2-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s5_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s5-step2-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Your last two outgoing payments on ACC-1011 were a payroll batch of 4,200.00 GBP on 15 September 2026 and supplier invoice 2214 of 26,000.00 GBP on 2 September 2026."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
     "id": "s5-step3-reply1",
     "httpRequest": {
       "method": "POST",
@@ -721,6 +1976,530 @@
         "usage": {
           "prompt_tokens": 0,
           "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s5-step3-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Thanks, that matches my records.')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s5-step3-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Glad it matches. Is there anything else I can help with?"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s7-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'What card payments did I make in September?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s7-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s7_tx",
+                  "type": "function",
+                  "function": {
+                    "name": "get_transactions",
+                    "arguments": "{\"account_id\": \"ACC-1005\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s7-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'What card payments did I make in September?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s7-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s7_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1005"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s7-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s7_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s7-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "In September there is one card payment on ACC-1005: TX-0403, 1 September 2026, 35.50 EUR, CityParking."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s7-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s7_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s7-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "In September there is one card payment on ACC-1005: TX-0403, 1 September 2026, 35.50 EUR, CityParking."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s8-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Can you show my latest card payments?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s8-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s8_tx",
+                  "type": "function",
+                  "function": {
+                    "name": "get_transactions",
+                    "arguments": "{\"account_id\": \"ACC-1009\", \"limit\": 3}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s8-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Can you show my latest card payments?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s8-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s8_tx",
+            "name": "get_transactions",
+            "input": {
+              "account_id": "ACC-1009",
+              "limit": 3
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s8-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s8_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s8-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Latest payments on ACC-1009: TX-0803 45.00 EUR Cafe Aurora, TX-0802 80.00 GBP London Transit, TX-0801 120.00 USD BookDepot US."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s8-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s8_tx')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s8-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "Latest payments on ACC-1009: TX-0803 45.00 EUR Cafe Aurora, TX-0802 80.00 GBP London Transit, TX-0801 120.00 USD BookDepot US."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s9-step1-reply1",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Is TX-0402 still eligible for a duplicate charge dispute?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s9-step1-reply1",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "tool_calls",
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_s9_elig",
+                  "type": "function",
+                  "function": {
+                    "name": "check_dispute_eligibility",
+                    "arguments": "{\"transaction_id\": \"TX-0402\", \"reason_code\": \"duplicate_charge\"}"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s9-step1-reply1-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'user' && @.content == 'Is TX-0402 still eligible for a duplicate charge dispute?')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s9-step1-reply1",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_s9_elig",
+            "name": "check_dispute_eligibility",
+            "input": {
+              "transaction_id": "TX-0402",
+              "reason_code": "duplicate_charge"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s9-step1-reply2",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/chat/completions",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:][?(@.role == 'tool' && @.tool_call_id == 'call_s9_elig')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s9-step1-reply2",
+        "object": "chat.completion",
+        "model": "anthropic/claude-haiku-5.5",
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "No. The 60-day window for a duplicate-charge dispute on TX-0402 expired on 12 September 2026."
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "s9-step1-reply2-anthropic",
+    "httpRequest": {
+      "method": "POST",
+      "path": ".*/v1/messages",
+      "body": {
+        "type": "JSON_PATH",
+        "jsonPath": "$.messages[-1:].content[?(@.type == 'tool_result' && @.tool_use_id == 'call_s9_elig')]"
+      }
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "id": "s9-step1-reply2",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-haiku-5-5",
+        "content": [
+          {
+            "type": "text",
+            "text": "No. The 60-day window for a duplicate-charge dispute on TX-0402 expired on 12 September 2026."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0
         }
       }
     }

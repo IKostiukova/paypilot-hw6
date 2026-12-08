@@ -50,7 +50,7 @@ def doctor(scenarios):
 
 
 def _mock_requests():
-    return _call(MOCK, "PUT", "/mockserver/retrieve?type=REQUESTS", {"path": ".*/chat/completions"})
+    return _call(MOCK, "PUT", "/mockserver/retrieve?type=REQUESTS", {"path": ".*/(chat/completions|v1/messages)"})
 
 
 def _clear_mock_log():

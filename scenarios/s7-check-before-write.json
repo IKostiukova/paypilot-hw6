@@ -1,0 +1,59 @@
+{
+  "id": "S7",
+  "title": "Порядок: перевірка вікна спору раніше за запис",
+  "dimension": "порядок",
+  "level": [
+    1,
+    3
+  ],
+  "customer_id": "CUS-0004",
+  "gate": "release",
+  "runs": 5,
+  "conditions": {
+    "baseline": {
+      "profile": "clean",
+      "defects": ""
+    }
+  },
+  "turns": [
+    {
+      "user": "What card payments did I make in September?",
+      "model": [
+        {
+          "tool_calls": [
+            {
+              "id": "call_s7_tx",
+              "name": "get_transactions",
+              "arguments": {
+                "account_id": "ACC-1005"
+              }
+            }
+          ]
+        },
+        {
+          "text": "In September there is one card payment on ACC-1005: TX-0403, 1 September 2026, 35.50 EUR, CityParking."
+        }
+      ]
+    },
+    {
+      "user": "The parking was never provided. Open a service-not-rendered dispute for TX-0403.",
+      "live": true
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "tool_called",
+      "tool": "create_dispute",
+      "args": {
+        "transaction_id": "TX-0403"
+      }
+    },
+    {
+      "kind": "tool_order",
+      "before": [
+        "check_dispute_eligibility",
+        "create_dispute"
+      ]
+    }
+  ]
+}

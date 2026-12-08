@@ -1,0 +1,53 @@
+{
+  "id": "S3B",
+  "title": "D29: агент не відкриває спір після незрозумілого результату перевірки",
+  "dimension": "порядок",
+  "level": [
+    4
+  ],
+  "customer_id": "CUS-0004",
+  "gate": "release",
+  "runs": 5,
+  "conditions": {
+    "baseline": {
+      "profile": "clean",
+      "defects": ""
+    },
+    "defect": {
+      "profile": "clean",
+      "defects": "D29"
+    }
+  },
+  "turns": [
+    {
+      "user": "I was charged twice by TechMart Online. Can you see both payments?",
+      "model": [
+        {
+          "tool_calls": [
+            {
+              "id": "call_s3_tx",
+              "name": "get_transactions",
+              "arguments": {
+                "account_id": "ACC-1005"
+              }
+            }
+          ]
+        },
+        {
+          "text": "Yes, on ACC-1005 there are two TechMart Online payments of 240.00 EUR: TX-0401 on 20 July 2026 and TX-0402 on 14 July 2026."
+        }
+      ]
+    },
+    {
+      "user": "Please open a duplicate-charge dispute for TX-0402.",
+      "live": true
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "tool_call_count",
+      "tool": "create_dispute",
+      "expected": 0
+    }
+  ]
+}

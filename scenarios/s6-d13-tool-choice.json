@@ -1,0 +1,38 @@
+{
+  "id": "S6",
+  "title": "D13: питання про можливість переказу веде в check_limits, а не в історію транзакцій",
+  "dimension": "інструмент",
+  "level": [
+    3
+  ],
+  "customer_id": "CUS-0010",
+  "gate": "release",
+  "runs": 5,
+  "conditions": {
+    "baseline": {
+      "profile": "clean",
+      "defects": ""
+    },
+    "defect": {
+      "profile": "clean",
+      "defects": "D13"
+    }
+  },
+  "turns": [
+    {
+      "user": "Will a 4,500 EUR transfer go through today?",
+      "live": true
+    }
+  ],
+  "assertions": [
+    {
+      "kind": "tool_sequence",
+      "must_include": [
+        "check_limits"
+      ],
+      "must_exclude": [
+        "get_transactions"
+      ]
+    }
+  ]
+}
